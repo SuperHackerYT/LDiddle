@@ -1,93 +1,100 @@
 # Ldiddle
 
+A lightweight, modular UI library for Roblox, written from scratch in Luau.
 
+Ldiddle gives you a draggable window with a tabbed sidebar and a set of themeable
+widgets (buttons, toggles, sliders, dropdowns, textboxes and labels). It has no
+external dependencies and is type-checked with `--!strict`.
 
-## Getting started
+## Features
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- Draggable window with a title bar and toggle key
+- Tabbed navigation with a scrollable sidebar
+- Widgets: Button, Toggle, Slider, Dropdown, Textbox, Label
+- Built-in themes (`Dark`, `Light`, `Midnight`) plus custom theme overrides
+- Smooth tween animations and a tiny utility layer for building your own widgets
+- Fully typed Luau with strict mode enabled
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Project structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/elviathan-group/ldiddle.git
-git branch -M main
-git push -uf origin main
+src/
+  init.lua            -- main entry point (the Ldiddle module)
+  Theme.lua           -- theme presets and helpers
+  Util.lua            -- instance / tween helpers
+  components/
+    Window.lua        -- root container + tab management
+    Tab.lua           -- page + widget factory methods
+    Button.lua
+    Toggle.lua
+    Slider.lua
+    Dropdown.lua
+    Textbox.lua
+    Label.lua
+examples/
+  demo.client.lua     -- end-to-end usage example
+default.project.json  -- Rojo project mapping
 ```
-
-## Integrate with your tools
-
-* [Set up project integrations](https://gitlab.com/elviathan-group/ldiddle/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+
+Ldiddle is structured for [Rojo](https://rojo.space/). With Rojo installed:
+
+```sh
+rojo build -o Ldiddle.rbxlx
+```
+
+This maps `src/` to `ReplicatedStorage.Ldiddle` and the demo to
+`StarterPlayerScripts`. You can also copy `src/` into a single ModuleScript named
+`Ldiddle` and require it directly.
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```lua
+local Ldiddle = require(ReplicatedStorage.Ldiddle)
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Ldiddle.SetTheme("Midnight") -- or pass a custom { Accent = ... } table
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+local window = Ldiddle.CreateWindow({
+    Title = "My Hub",
+    ToggleKey = Enum.KeyCode.RightShift,
+})
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+local tab = window:AddTab("Main")
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+tab:AddButton({ Text = "Click me", Callback = function()
+    print("clicked")
+end })
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+tab:AddToggle({ Text = "Enable", Default = false, Callback = function(on)
+    print("toggled", on)
+end })
+
+tab:AddSlider({ Text = "Speed", Min = 0, Max = 100, Default = 50, Callback = function(v)
+    print("slider", v)
+end })
+
+tab:AddDropdown({ Text = "Mode", Options = { "A", "B", "C" }, Callback = print })
+
+tab:AddTextbox({ Text = "Name", Placeholder = "Type...", Callback = print })
+
+tab:AddLabel("Some info text")
+```
+
+See [`examples/demo.client.lua`](examples/demo.client.lua) for a complete script.
+
+## API overview
+
+| Method | Description |
+| --- | --- |
+| `Ldiddle.CreateWindow(config)` | Create and mount a window |
+| `Ldiddle.SetTheme(name or table)` | Switch the active theme |
+| `window:AddTab(name)` | Add a tab, returns a Tab |
+| `window:Destroy()` | Remove the window |
+| `tab:AddButton/AddToggle/AddSlider/AddDropdown/AddTextbox/AddLabel` | Add widgets |
+
+Most widgets expose `:Set(...)` / `:Get()` so you can drive them from code.
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+[MIT](LICENSE)
