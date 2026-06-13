@@ -38,7 +38,30 @@ default.project.json  -- Rojo project mapping
 
 ## Installation
 
-Ldiddle is structured for [Rojo](https://rojo.space/). With Rojo installed:
+### Option A — loadstring (single file)
+
+Use the prebuilt standalone bundle at [`dist/Ldiddle.lua`](dist/Ldiddle.lua).
+Host that file anywhere it can be fetched over HTTP (raw GitLab URL, a CDN,
+a GitHub raw URL, etc.) and load it at runtime:
+
+```lua
+local Ldiddle = loadstring(game:HttpGet("https://raw.githubusercontent.com/example123"))()
+
+local window = Ldiddle.CreateWindow({ Title = "My Hub" })
+local tab = window:AddTab("Main")
+tab:AddButton({ Text = "Click", Callback = function() print("hi") end })
+```
+
+The bundle inlines every module and `return`s the `Ldiddle` table, so the
+trailing `()` gives you the library directly. It also auto-detects an executor
+`gethui()` and falls back to `PlayerGui`/`CoreGui` for parenting the UI.
+
+> The raw GitLab URL for this repo's bundle looks like:
+> `https://gitlab.com/elviathan-group/ldiddle/-/raw/main/dist/Ldiddle.lua`
+
+### Option B — Rojo (source modules)
+
+Ldiddle is also structured for [Rojo](https://rojo.space/). With Rojo installed:
 
 ```sh
 rojo build -o Ldiddle.rbxlx
